@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard — Teoria dei Media | Lezioni 1–15</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --border: #e8e0d4;
+    --text: #1a1208;
+    --text-light: #5a4e3a;
+    --accent: #c0392b;
+    --accent-soft: #f9e8e6;
+    --gold: #b8860b;
+    --gold-soft: #fdf6e3;
+    --green: #27645a;
+    --green-soft: #e8f5f3;
+    --blue: #1a4a7a;
+    --blue-soft: #e8f0f8;
+    --purple: #6a3d7a;
+    --purple-soft: #f2eaf6;
+    --card-back: #1a1208;
+    --radius: 18px;
+    --shadow: 0 6px 32px rgba(0,0,0,0.10);
+    --shadow-hover: 0 12px 48px rgba(0,0,0,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--text);
+    color: #faf7f2;
+    padding: 32px 24px 28px;
+    text-align: center;
+    position: relative;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  header p {
+    margin-top: 10px;
+    font-size: 1.05rem;
+    color: #c8b898;
+    font-style: italic;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 0.78rem;
+    font-family: 'Source Serif 4', serif;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-top: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* LEZIONE NAV */
+  .lezione-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 24px 16px 16px;
+    background: #f0ebe2;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .lezione-btn {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 30px;
+    border: 2px solid var(--border);
+    background: white;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lezione-btn:hover, .lezione-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: #e8e0d4;
+    height: 6px;
+    width: 100%;
+  }
+  .progress-bar-fill {
+    background: var(--accent);
+    height: 6px;
+    transition: width 0.4s ease;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+  }
+
+  /* LEZIONE SECTION */
+  .lezione-section { display: none; }
+  .lezione-section.active { display: block; }
+
+  .lezione-header {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .lezione-header .numero {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+  .lezione-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 4px;
+    line-height: 1.15;
+  }
+  .lezione-header .counter-info {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* CARD CONTAINER */
+  .card-area {
+    perspective: 1200px;
+    margin-bottom: 28px;
+    min-height: 320px;
+  }
+
+  .flashcard {
+    width: 100%;
+    min-height: 320px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 320px;
+    border-radius: var(--radius);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 36px 32px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  /* FRONT */
+  .card-front {
+    background: var(--surface);
+    border: 2px solid var(--border);
+  }
+  .card-front .card-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .card-front .card-question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 3.5vw, 1.65rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .card-front .flip-hint {
+    margin-top: 24px;
+    font-size: 0.85rem;
+    color: #aaa;
+    font-style: italic;
+  }
+
+  /* BACK */
+  .card-back {
+    background: var(--text);
+    transform: rotateY(180deg);
+    border: 2px solid #333;
+    text-align: left;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+  .card-back .card-answer {
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    color: #f0e8d8;
+    line-height: 1.75;
+  }
+  .card-back .card-answer strong {
+    color: #f5c842;
+    font-weight: 600;
+  }
+  .card-back .card-answer em {
+    color: #d4bfff;
+    font-style: italic;
+  }
+  .card-back .esempio {
+    margin-top: 16px;
+    background: rgba(255,255,255,0.07);
+    border-left: 4px solid #f5c842;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95rem;
+    color: #e8dbc8;
+  }
+  .card-back .esempio::before {
+    content: "✎ Esempio: ";
+    color: #f5c842;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* COLOR TAGS per lezione */
+  .tag-l1 { background: var(--accent-soft); color: var(--accent); }
+  .tag-l2 { background: var(--gold-soft); color: var(--gold); }
+  .tag-l3 { background: var(--blue-soft); color: var(--blue); }
+  .tag-l4 { background: var(--green-soft); color: var(--green); }
+  .tag-l5 { background: var(--purple-soft); color: var(--purple); }
+  .tag-l6 { background: #fff0e8; color: #c0520a; }
+  .tag-l7 { background: #e8f5e8; color: #2a6a2a; }
+  .tag-l8 { background: #f0e8f8; color: #5a2a7a; }
+  .tag-l9 { background: #e8f0ff; color: #2a3a8a; }
+  .tag-l10 { background: #fff8e0; color: #8a6a00; }
+  .tag-l11 { background: #fce8f0; color: #8a1a50; }
+  .tag-l12 { background: #e8fce8; color: #1a6a2a; }
+  .tag-l13 { background: #e8f8fc; color: #1a5a6a; }
+  .tag-l14 { background: #f0e8fc; color: #5a1a8a; }
+  .tag-l15 { background: #fdf0e0; color: #7a4a00; }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .btn {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 12px 28px;
+    border-radius: 40px;
+    border: 2px solid var(--border);
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn:hover { background: var(--text); color: white; border-color: var(--text); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn.primary:hover { background: #a02020; border-color: #a02020; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* CARD COUNT */
+  .card-count-display {
+    text-align: center;
+    font-size: 1rem;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  /* PAROLE CHIAVE box */
+  .keyword-box {
+    background: var(--gold-soft);
+    border: 2px solid #e8d090;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 32px;
+  }
+  .keyword-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .keyword-box .kw-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .keyword-box .kw-item {
+    background: white;
+    border: 1.5px solid #ddd;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.88rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* SHUFFLE indicator */
+  .shuffle-info {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #aaa;
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  /* ESAME BOX */
+  .esame-box {
+    background: var(--accent-soft);
+    border: 2px solid #f5c0b8;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 32px;
+  }
+  .esame-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .esame-box ul {
+    padding-left: 20px;
+  }
+  .esame-box li {
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+    color: #5a2020;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 540px) {
+    .card-face { padding: 24px 18px; }
+    .controls { gap: 8px; }
+    .btn { padding: 10px 18px; font-size: 0.9rem; }
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 0.82rem;
+    color: #aaa;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Flashcard — Teoria dei Media</h1>
+  <p>Ruggero Eugeni (Einaudi 2023) · Lezioni 1–15</p>
+  <div class="badge">Beni Culturali · Materiale di studio personalizzato</div>
+</header>
+
+<nav class="lezione-nav" id="lezione-nav">
+  <button class="lezione-btn active" onclick="showLezione(1)">Lez. 1</button>
+  <button class="lezione-btn" onclick="showLezione(2)">Lez. 2</button>
+  <button class="lezione-btn" onclick="showLezione(3)">Lez. 3</button>
+  <button class="lezione-btn" onclick="showLezione(4)">Lez. 4</button>
+  <button class="lezione-btn" onclick="showLezione(5)">Lez. 5</button>
+  <button class="lezione-btn" onclick="showLezione(6)">Lez. 6</button>
+  <button class="lezione-btn" onclick="showLezione(7)">Lez. 7</button>
+  <button class="lezione-btn" onclick="showLezione(8)">Lez. 8</button>
+  <button class="lezione-btn" onclick="showLezione(9)">Lez. 9</button>
+  <button class="lezione-btn" onclick="showLezione(10)">Lez. 10</button>
+  <button class="lezione-btn" onclick="showLezione(11)">Lez. 11</button>
+  <button class="lezione-btn" onclick="showLezione(12)">Lez. 12</button>
+  <button class="lezione-btn" onclick="showLezione(13)">Lez. 13</button>
+  <button class="lezione-btn" onclick="showLezione(14)">Lez. 14</button>
+  <button class="lezione-btn" onclick="showLezione(15)">Lez. 15</button>
+</nav>
+
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+
+<main>
+
+<!-- ===================== LEZIONE 1 ===================== -->
+<section class="lezione-section active" id="lezione-1">
+  <div class="lezione-header">
+    <div class="numero">Lezione 1</div>
+    <h2>Perché studiare i media?</h2>
+    <div class="counter-info" id="counter-1"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-1" onclick="flipCard(1)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l1">Lezione 1</span>
+        <div class="card-question" id="question-1"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-1"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-1"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(1)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(1)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(1)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-1"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Prossimità mediata</span>
+      <span class="kw-item">Caverna di Platone</span>
+      <span class="kw-item">Apocalittici e Integrati</span>
+      <span class="kw-item">Pasta sfoglia</span>
+      <span class="kw-item">Prosumer</span>
+      <span class="kw-item">Post-verità</span>
+      <span class="kw-item">Deepfake</span>
+      <span class="kw-item">Obsolescenza programmata</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 2 ===================== -->
+<section class="lezione-section" id="lezione-2">
+  <div class="lezione-header">
+    <div class="numero">Lezione 2</div>
+    <h2>Cosa sono i media e la loro storia</h2>
+    <div class="counter-info" id="counter-2"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-2" onclick="flipCard(2)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l2">Lezione 2</span>
+        <div class="card-question" id="question-2"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-2"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-2"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(2)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(2)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(2)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-2"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Broadcasting</span>
+      <span class="kw-item">Networking</span>
+      <span class="kw-item">Comunità Immaginata</span>
+      <span class="kw-item">Quattro rivoluzioni</span>
+      <span class="kw-item">Algoritmi</span>
+      <span class="kw-item">P2P (Napster)</span>
+      <span class="kw-item">Convergenza mediale</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 3 ===================== -->
+<section class="lezione-section" id="lezione-3">
+  <div class="lezione-header">
+    <div class="numero">Lezione 3</div>
+    <h2>Le 4 famiglie e Walter Lippmann</h2>
+    <div class="counter-info" id="counter-3"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-3" onclick="flipCard(3)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l3">Lezione 3</span>
+        <div class="card-question" id="question-3"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-3"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-3"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(3)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(3)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(3)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-3"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Mediologia Classica</span>
+      <span class="kw-item">Mediologia Critica</span>
+      <span class="kw-item">Mediologia Discorsivista</span>
+      <span class="kw-item">Mediologia Ontologica</span>
+      <span class="kw-item">Lippmann</span>
+      <span class="kw-item">Pseudo-ambiente</span>
+      <span class="kw-item">Stereotipo</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 4 ===================== -->
+<section class="lezione-section" id="lezione-4">
+  <div class="lezione-header">
+    <div class="numero">Lezione 4</div>
+    <h2>Gli effetti dei media (da forti a deboli)</h2>
+    <div class="counter-info" id="counter-4"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-4" onclick="flipCard(4)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l4">Lezione 4</span>
+        <div class="card-question" id="question-4"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-4"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-4"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(4)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(4)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(4)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-4"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Lasswell</span>
+      <span class="kw-item">Ago Ipodermico</span>
+      <span class="kw-item">Proiettile Magico</span>
+      <span class="kw-item">Payne Fund Studies</span>
+      <span class="kw-item">Usi e Gratificazioni</span>
+      <span class="kw-item">Flusso a Due Fasi</span>
+      <span class="kw-item">Opinion Leader</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 5 ===================== -->
+<section class="lezione-section" id="lezione-5">
+  <div class="lezione-header">
+    <div class="numero">Lezione 5</div>
+    <h2>Gli effetti e la propaganda (Parte III)</h2>
+    <div class="counter-info" id="counter-5"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-5" onclick="flipCard(5)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l5">Lezione 5</span>
+        <div class="card-question" id="question-5"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-5"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-5"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(5)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(5)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(5)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-5"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Propaganda</span>
+      <span class="kw-item">Prima Guerra Mondiale</span>
+      <span class="kw-item">Comportamentismo</span>
+      <span class="kw-item">Stimolo-Risposta</span>
+      <span class="kw-item">Effetti segmentati</span>
+      <span class="kw-item">Guerra dell'informazione</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 6 ===================== -->
+<section class="lezione-section" id="lezione-6">
+  <div class="lezione-header">
+    <div class="numero">Lezione 6</div>
+    <h2>Effetti forti o effetti deboli? (Parte IV)</h2>
+    <div class="counter-info" id="counter-6"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-6" onclick="flipCard(6)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l6">Lezione 6</span>
+        <div class="card-question" id="question-6"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-6"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-6"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(6)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(6)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(6)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-6"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Agenda Setting</span>
+      <span class="kw-item">Priming</span>
+      <span class="kw-item">Teoria della Coltivazione</span>
+      <span class="kw-item">Mean World Syndrome</span>
+      <span class="kw-item">Spirale del Silenzio</span>
+      <span class="kw-item">Echo Chambers</span>
+      <span class="kw-item">Algoritmi</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 7 ===================== -->
+<section class="lezione-section" id="lezione-7">
+  <div class="lezione-header">
+    <div class="numero">Lezione 7</div>
+    <h2>Misurare gli effetti e le teorie critiche</h2>
+    <div class="counter-info" id="counter-7"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-7" onclick="flipCard(7)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l7">Lezione 7</span>
+        <div class="card-question" id="question-7"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-7"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-7"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(7)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(7)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(7)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-7"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Potter</span>
+      <span class="kw-item">Positivismo</span>
+      <span class="kw-item">Interpretivismo</span>
+      <span class="kw-item">Baseline (linea di base)</span>
+      <span class="kw-item">Soglia di manifestazione</span>
+      <span class="kw-item">Metodo formale</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 8 ===================== -->
+<section class="lezione-section" id="lezione-8">
+  <div class="lezione-header">
+    <div class="numero">Lezione 8</div>
+    <h2>I pubblici, il potere e la teoria critica</h2>
+    <div class="counter-info" id="counter-8"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-8" onclick="flipCard(8)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l8">Lezione 8</span>
+        <div class="card-question" id="question-8"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-8"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-8"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(8)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(8)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(8)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-8"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Industria Culturale</span>
+      <span class="kw-item">Adorno & Horkheimer</span>
+      <span class="kw-item">Gramsci</span>
+      <span class="kw-item">Egemonia Culturale</span>
+      <span class="kw-item">Guy Debord</span>
+      <span class="kw-item">Capitalismo Digitale</span>
+      <span class="kw-item">Slacktivism</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 9 ===================== -->
+<section class="lezione-section" id="lezione-9">
+  <div class="lezione-header">
+    <div class="numero">Lezione 9</div>
+    <h2>Studi culturali e decostruzione dei media</h2>
+    <div class="counter-info" id="counter-9"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-9" onclick="flipCard(9)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l9">Lezione 9</span>
+        <div class="card-question" id="question-9"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-9"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-9"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(9)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(9)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(9)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-9"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Studi Culturali (CCCS)</span>
+      <span class="kw-item">Stuart Hall</span>
+      <span class="kw-item">Encoding/Decoding</span>
+      <span class="kw-item">De Certeau</span>
+      <span class="kw-item">Bracconaggio</span>
+      <span class="kw-item">Barthes</span>
+      <span class="kw-item">Postcolonial Media Studies</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 10 ===================== -->
+<section class="lezione-section" id="lezione-10">
+  <div class="lezione-header">
+    <div class="numero">Lezione 10</div>
+    <h2>La semiotica e il potere dei segni</h2>
+    <div class="counter-info" id="counter-10"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-10" onclick="flipCard(10)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l10">Lezione 10</span>
+        <div class="card-question" id="question-10"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-10"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-10"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(10)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(10)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(10)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-10"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Semiotica</span>
+      <span class="kw-item">Saussure</span>
+      <span class="kw-item">Significante / Significato</span>
+      <span class="kw-item">Langue / Parole</span>
+      <span class="kw-item">Arbitrarietà del segno</span>
+      <span class="kw-item">Barthes — Miti</span>
+      <span class="kw-item">Denotazione / Connotazione</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 11 ===================== -->
+<section class="lezione-section" id="lezione-11">
+  <div class="lezione-header">
+    <div class="numero">Lezione 11</div>
+    <h2>Semiotica parte 2: strutture e decostruzioni</h2>
+    <div class="counter-info" id="counter-11"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-11" onclick="flipCard(11)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l11">Lezione 11</span>
+        <div class="card-question" id="question-11"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-11"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-11"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(11)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(11)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(11)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-11"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Schema narrativo canonico</span>
+      <span class="kw-item">Modello Attanziale (Greimas)</span>
+      <span class="kw-item">Montaggio delle attrazioni</span>
+      <span class="kw-item">Strutturalismo / Post-strutturalismo</span>
+      <span class="kw-item">Derrida — Decostruzione</span>
+      <span class="kw-item">Peirce — Referente</span>
+      <span class="kw-item">Eco — 3 Intenzioni</span>
+      <span class="kw-item">Decodifica Aberrante</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 12 ===================== -->
+<section class="lezione-section" id="lezione-12">
+  <div class="lezione-header">
+    <div class="numero">Lezione 12</div>
+    <h2>Rimediazione, narrazione e transmedialità</h2>
+    <div class="counter-info" id="counter-12"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-12" onclick="flipCard(12)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l12">Lezione 12</span>
+        <div class="card-question" id="question-12"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-12"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-12"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(12)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(12)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(12)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-12"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Rimediazione (Bolter & Grusin)</span>
+      <span class="kw-item">Nihil ex nihilo</span>
+      <span class="kw-item">Immediatezza</span>
+      <span class="kw-item">Ipermediazione</span>
+      <span class="kw-item">Embodiment</span>
+      <span class="kw-item">Storia vs Discorso</span>
+      <span class="kw-item">Transmedia Storytelling</span>
+      <span class="kw-item">Quarta parete</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 13 ===================== -->
+<section class="lezione-section" id="lezione-13">
+  <div class="lezione-header">
+    <div class="numero">Lezione 13</div>
+    <h2>Esperienze, luoghi ed ecologie mediali</h2>
+    <div class="counter-info" id="counter-13"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-13" onclick="flipCard(13)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l13">Lezione 13</span>
+        <div class="card-question" id="question-13"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-13"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-13"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(13)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(13)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(13)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-13"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Ecologia Mediale</span>
+      <span class="kw-item">Artificialità dell'esperienza</span>
+      <span class="kw-item">Spazio vs Luogo</span>
+      <span class="kw-item">Sincronia / Asincronia</span>
+      <span class="kw-item">Binge watching</span>
+      <span class="kw-item">Cronofagia</span>
+      <span class="kw-item">VR / AR</span>
+      <span class="kw-item">Audiovisione (Chion)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 14 ===================== -->
+<section class="lezione-section" id="lezione-14">
+  <div class="lezione-header">
+    <div class="numero">Lezione 14</div>
+    <h2>Datificazione, algoritmi e cospirazionismo</h2>
+    <div class="counter-info" id="counter-14"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-14" onclick="flipCard(14)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l14">Lezione 14</span>
+        <div class="card-question" id="question-14"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-14"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-14"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(14)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(14)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(14)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-14"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">Piattaformizzazione</span>
+      <span class="kw-item">Algoritmi — Black Box</span>
+      <span class="kw-item">Machine Learning</span>
+      <span class="kw-item">Capitalismo della sorveglianza (Zuboff)</span>
+      <span class="kw-item">Tecnofeudalesimo (Varoufakis)</span>
+      <span class="kw-item">Algorithmic racism</span>
+      <span class="kw-item">Cospirazionismo — QAnon</span>
+      <span class="kw-item">Post-verità</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEZIONE 15 ===================== -->
+<section class="lezione-section" id="lezione-15">
+  <div class="lezione-header">
+    <div class="numero">Lezione 15</div>
+    <h2>Realtà, finzione e l'impero del falso</h2>
+    <div class="counter-info" id="counter-15"></div>
+  </div>
+  <div class="card-area">
+    <div class="flashcard" id="card-15" onclick="flipCard(15)">
+      <div class="card-face card-front">
+        <span class="card-tag tag-l15">Lezione 15</span>
+        <div class="card-question" id="question-15"></div>
+        <div class="flip-hint">👆 Tocca per vedere la risposta</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer" id="answer-15"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-count-display" id="count-display-15"></div>
+  <div class="controls">
+    <button class="btn" onclick="prevCard(15)">← Indietro</button>
+    <button class="btn primary" onclick="nextCard(15)">Avanti →</button>
+    <button class="btn" onclick="shuffleCards(15)">🔀 Mescola</button>
+  </div>
+  <div class="shuffle-info" id="shuffle-info-15"></div>
+  <div class="keyword-box">
+    <h3>🔑 Parole chiave di questa lezione</h3>
+    <div class="kw-list">
+      <span class="kw-item">François Jost</span>
+      <span class="kw-item">5 mondi dell'immagine</span>
+      <span class="kw-item">Menzogna vs Finzione</span>
+      <span class="kw-item">Falso ludico</span>
+      <span class="kw-item">Found footage</span>
+      <span class="kw-item">Baudrillard — Simulacro</span>
+      <span class="kw-item">Debord — Spettacolo</span>
+      <span class="kw-item">Creduli / Scettici / Decadenti</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>© Daniela Fiorini, 2026 — Materiale di supporto allo studio per Beni Culturali</footer>
+
+<script>
+// ============================================================
+//  DATI FLASHCARD — tutte le lezioni
+// ============================================================
+const allCards = {
+
+1: [
+  {
+    q: "Secondo Roger Silverstone, perché dobbiamo studiare i media?",
+    a: "Studiare i media significa studiare <strong>la società stessa</strong>. I media non sono \"fuori\" dalla nostra vita: sono intrecciati in tutto quello che facciamo, formano la nostra cultura, la nostra politica e la nostra identità.",
+    es: "Non studiamo come funziona fisicamente un televisore: studiamo come la TV cambia il modo in cui pensiamo, votiamo, amiamo."
+  },
+  {
+    q: "Cos'è la «prossimità mediata»?",
+    a: "È il primo «miracolo» dei media: ci fanno sentire <strong>vicinissimi</strong> a eventi lontanissimi, modificando la nostra percezione di spazio e tempo.",
+    es: "Guardiamo dal divano una guerra dall'altra parte del mondo e proviamo emozioni fortissime, come se fossimo lì."
+  },
+  {
+    q: "Cosa significa che i media «costruiscono la realtà»?",
+    a: "I media non sono uno specchio neutro. <strong>Decidono cosa è importante, cosa è vero, cosa è normale</strong>. Non riflettono la realtà: la costruiscono.",
+    es: "Se i telegiornali parlano solo di criminalità, ci convinciamo che il mondo sia pericolosissimo, anche se i dati dicono il contrario."
+  },
+  {
+    q: "Cos'è la «Sindrome della Caverna di Platone» applicata ai media?",
+    a: "Siamo così immersi nei media (smartphone, TV, Netflix) che li <strong>diamo per scontati</strong>, senza mai chiederci come funzionano davvero. Come i prigionieri di Platone, scambiamo le «ombre» per la realtà.",
+    es: "Usiamo TikTok ogni giorno senza chiederci: chi controlla l'algoritmo? Chi guadagna? Cosa ci viene nascosto?"
+  },
+  {
+    q: "Chi sono gli «Apocalittici» e gli «Integrati» secondo Umberto Eco?",
+    a: "<strong>Apocalittici</strong>: demonizzano ogni nuova tecnologia, pensando che distruggerà la civiltà. <strong>Integrati</strong>: accolgono ogni novità come un miracolo, senza nessun pensiero critico. La posizione giusta è <em>né l'una né l'altra</em>: serve uno sguardo critico e profondo.",
+    es: "Chi dice «i videogiochi rendono tutti violenti» è apocalittico. Chi dice «TikTok è sempre e solo positivo» è integrato."
+  },
+  {
+    q: "Cos'è il «grande inganno del gratis»?",
+    a: "Le app sembrano gratuite, ma dietro ci sono <strong>costi nascosti enormi</strong>: minerali estratti sfruttando lavoratori, server che inquinano, obsolescenza programmata (i telefoni durano poco apposta) e dati personali che vengono venduti.",
+    es: "Quando usi Spotify «gratis», stai pagando con i tuoi dati e la tua attenzione, non con soldi."
+  },
+  {
+    q: "Cos'è il metodo della «pasta sfoglia» per analizzare un medium?",
+    a: "Un medium ha tanti strati sovrapposti: economia, infrastruttura tecnica, brevetti, interfaccia, pubblico (prosumer), valori culturali. <strong>Bisogna analizzarli tutti</strong>, non fermarsi alla superficie.",
+    es: "Per capire TikTok bisogna guardare chi lo possiede, come funziona l'algoritmo, cosa produce nei suoi utenti, quali valori promuove."
+  },
+  {
+    q: "Cos'è un «Prosumer»?",
+    a: "Parola nata da <em>producer</em> (produttore) + <em>consumer</em> (consumatore). Con internet, gli utenti non si limitano a guardare: <strong>producono anche contenuti</strong> (post, video, commenti).",
+    es: "Chi carica un video su YouTube è un prosumer: consuma la piattaforma ma produce anche contenuti per essa."
+  },
+  {
+    q: "Cosa si intende per «Post-verità» e «collasso del reale»?",
+    a: "Nell'era dei deepfake e dei social media, <strong>non riusciamo più a distinguere cosa sia reale</strong> da cosa sia falso. La propaganda e le IA generano video così realistici che la gente perde il senso della realtà.",
+    es: "Le teorie del complotto su Jim Carrey «clone» nascono proprio perché viviamo in un'era in cui il confine tra vero e falso è collassato."
+  },
+  {
+    q: "Cosa si chiede all'esame di Teoria dei Media? Cosa NON si chiede?",
+    a: "Non si chiede «quando è nato Facebook?». Si chiede di <strong>ragionare in modo complesso</strong>, usando le teorie dei testi (Eugeni, Abruzzese, Bolter) per analizzare la realtà in modo critico e autonomo.",
+    es: "Esempio di buona risposta d'esame: spiegare perché TikTok è sia un fenomeno culturale sia uno strumento di capitalismo digitale."
+  }
+],
+
+2: [
+  {
+    q: "Cos'è un «medium» in senso ampio?",
+    a: "Un medium è <strong>qualsiasi strumento</strong> attraverso cui le persone scambiano informazioni e messaggi. Non solo TV e internet: anche la voce, i gesti, un odore o un piccione viaggiatore sono media!",
+    es: "Le pitture rupestri nelle caverne erano un medium: trasmettevano informazioni nel tempo."
+  },
+  {
+    q: "Quali sono le Quattro Rivoluzioni dei media?",
+    a: "<strong>1. Meccanica</strong> (Gutenberg, stampa) → <strong>2. Elettrica</strong> (radio, cinema, TV) → <strong>3. Elettronico-Digitale</strong> (Internet, da broadcasting a networking) → <strong>4. Algoritmi e IA</strong> (oggi: macchine che scelgono e creano contenuti per noi).",
+    es: "Prima ci informavamo col giornale (meccanica), poi con la TV (elettrica), poi con Google (digitale), ora con ChatGPT (IA)."
+  },
+  {
+    q: "Cosa cambia tra «Broadcasting» e «Networking»?",
+    a: "<strong>Broadcasting</strong> = uno parla a molti (la TV trasmette a tutti lo stesso programma). <strong>Networking</strong> = molti parlano a molti (internet: ognuno produce e consuma simultaneamente, senza un centro di comando).",
+    es: "La RAI anni '60 è broadcasting. WhatsApp, TikTok, i podcast sono networking."
+  },
+  {
+    q: "Cos'è una «Comunità Immaginata» secondo Benedict Anderson?",
+    a: "Ci sentiamo «italiani» anche senza conoscere fisicamente gli altri milioni di cittadini del Paese, perché <strong>i media ci fanno immaginare di far parte dello stesso gruppo</strong>.",
+    es: "Tifare tutti per la Nazionale durante i mondiali in TV è un atto di comunità immaginata: condividiamo un'identità senza conoscerci."
+  },
+  {
+    q: "Come la televisione ha unificato l'Italia linguisticamente?",
+    a: "La TV nel dopoguerra ha portato l'<strong>italiano standard</strong> in tutte le case italiane, riducendo i dialetti regionali. È stata il vero strumento dell'unificazione linguistica.",
+    es: "Prima che arrivasse la TV, molti italiani del sud parlavano quasi solo dialetto. La televisione ha diffuso l'italiano comune."
+  },
+  {
+    q: "Cos'è successo nel 1999? Perché è importante?",
+    a: "Il 1999 è «l'anno zero del digitale»: nascono <strong>Napster</strong> (musica P2P), i primi blog, il Wi-Fi, BlackBerry, MSN Messenger. Escono Matrix e Photoshop. Sono le radici di tutte le nostre abitudini digitali.",
+    es: "Napster è il nonno di Spotify. Il blog è il nonno dei social. Il BlackBerry è il nonno dello smartphone."
+  },
+  {
+    q: "Perché un medium non è solo una «scatola tecnologica»?",
+    a: "Un medium è un <strong>ecosistema completo</strong> che cambia la società, l'economia e le regole del gioco. Non è solo l'app: è il business, l'algoritmo, i dati, la politica.",
+    es: "TikTok non è solo un'app: scatena battaglie geopolitiche tra USA e Cina, sfrutta l'attenzione umana per vendere pubblicità, impone nuovi linguaggi culturali."
+  },
+  {
+    q: "Cos'è la «Convergenza mediale»?",
+    a: "È il processo per cui diversi media (TV, radio, stampa, internet) <strong>si fondono su un'unica piattaforma</strong> digitale. Lo smartphone, ad esempio, è insieme telefono, TV, radio, giornale e cinema.",
+    es: "Netflix fa convergenza: è cinema, TV, distribuzione e produzione tutto in uno, accessibile da qualsiasi dispositivo."
+  }
+],
+
+3: [
+  {
+    q: "Quali sono le 4 «famiglie» di teorie dei media secondo Eugeni?",
+    a: "<strong>1. Classica</strong>: studia gli effetti sociali. <strong>2. Critica</strong>: smascheramento del potere. <strong>3. Discorsivista</strong>: analisi dei testi e dei significati. <strong>4. Ontologica/Filosofica</strong>: l'esperienza che i media ci danno.",
+    es: "È come avere 4 paia di occhiali diversi per guardare la stessa realtà mediale."
+  },
+  {
+    q: "Qual è la domanda centrale della Mediologia Classica?",
+    a: "<strong>«Che effetti hanno i media sulle persone e sulla società?»</strong> Studia le istituzioni, la propaganda, l'opinione pubblica. Usa strumenti della sociologia e psicologia sociale.",
+    es: "«I telegiornali ci fanno diventare più ansiosi?» è una domanda classica della mediologia classica."
+  },
+  {
+    q: "Qual è la domanda centrale della Mediologia Critica?",
+    a: "<strong>«Chi controlla i media e perché?»</strong> Vuole smascherare come i media manipolano l'ideologia, sfruttano il lavoro e creano monopoli. Autori chiave: Adorno e Horkheimer.",
+    es: "«Chi possiede Meta/Facebook e come usa i nostri dati?» è una domanda della mediologia critica."
+  },
+  {
+    q: "Qual è la domanda centrale della Mediologia Discorsivista?",
+    a: "<strong>«Come sono costruiti i testi dei media?»</strong> Studia film, articoli, foto: come sono organizzati al loro interno, come creano significati. Usa la semiotica. Autore chiave: Umberto Eco.",
+    es: "«Quali valori nasconde il film Avatar sotto la trama?» è una domanda discorsivista."
+  },
+  {
+    q: "Qual è la domanda centrale della Mediologia Ontologica/Filosofica?",
+    a: "<strong>«Che esperienza ci danno i media?»</strong> I media cambiano il nostro modo di percepire il mondo, i nostri sensi, il nostro rapporto con lo spazio e il tempo. Frase chiave: <em>«Il medium è il messaggio»</em> (McLuhan).",
+    es: "«Come cambia la nostra percezione del tempo il fatto di ricevere messaggi istantanei su WhatsApp?» è una domanda ontologica."
+  },
+  {
+    q: "Chi era Walter Lippmann e qual è la sua scoperta fondamentale?",
+    a: "Giornalista americano (1889-1974) che capì che <strong>«notizia» e «verità» non sono la stessa cosa</strong>. La notizia avvisa che è successo qualcosa; la verità scava nei fatti. Il giornalismo è sempre imperfetto e soggettivo.",
+    es: "Una notizia dice «ci sono stati scontri»; la verità richiederebbe di capire perché, chi li ha iniziati, cosa è successo davvero."
+  },
+  {
+    q: "Cos'è lo «Pseudo-ambiente» di Lippmann?",
+    a: "Le persone <strong>non reagiscono alla realtà oggettiva</strong>, ma alle informazioni disponibili. Si costruiscono una realtà mentale «finta» (lo pseudo-ambiente) basata sui media che consumano.",
+    es: "Gli isolani della Prima Guerra Mondiale continuavano a vivere come amici perché il loro pseudo-ambiente (senza notizie) diceva che non c'era guerra."
+  },
+  {
+    q: "L'esempio del bambino affamato: cosa dimostra?",
+    a: "Tu sei in Italia e guardi la foto di un bambino che muore di fame in Russia. L'evento è lontano, l'azione possibile è indiretta (donare soldi). Eppure l'<strong>emozione è reale e potentissima</strong>. I media creano reazioni autentiche su eventi lontanissimi.",
+    es: "Dimostra che gli effetti dei media non sono finti: cambiano davvero le nostre emozioni e comportamenti."
+  },
+  {
+    q: "Perché Lippmann era pessimista sulla democrazia?",
+    a: "Pensava che i cittadini fossero <strong>ignoranti e disattenti</strong> (li paragonava a chi entra a teatro al terzo atto). Per questo credeva che la democrazia dovesse essere guidata da «esperti» (tecnocrazia).",
+    es: "John Dewey lo contraddiceva: il popolo non è stupido, ha solo bisogno di essere educato meglio."
+  }
+],
+
+4: [
+  {
+    q: "Chi era Harold Lasswell e cosa studiava?",
+    a: "Politologo americano, uno dei primi studiosi seri della comunicazione di massa. Studiò come gli USA avevano usato la <strong>propaganda per vincere la Prima Guerra Mondiale</strong>. Per lui propaganda = controllo dell'opinione attraverso simboli e manipolazione psicologica.",
+    es: "Lasswell era affascinato dal potere dei manifesti di guerra, dei discorsi politici, dei film patriottici."
+  },
+  {
+    q: "Cos'è il modello delle «5 domande» di Lasswell?",
+    a: "Per analizzare qualsiasi comunicazione bisogna chiedersi: <strong>«Chi dice cosa? Attraverso quale canale? A chi? Con quale effetto?»</strong>. Utile, ma troppo semplice: è unidirezionale e ignora il contesto.",
+    es: "Applicato a un post Instagram: Chi (influencer) dice cosa (pubblicità) attraverso quale canale (Instagram) a chi (follower) con quale effetto (comprano il prodotto)."
+  },
+  {
+    q: "Cos'è la «Teoria del Proiettile Magico»?",
+    a: "I media sono come una <strong>pistola che spara un messaggio direttamente nella testa</strong> di chi riceve: effetto immediato e diretto, senza che niente faccia da scudo.",
+    es: "Secondo questa teoria, basta trasmettere propaganda in radio e tutti i cittadini la credono e obbediscono."
+  },
+  {
+    q: "Cos'è la «Teoria dell'Ago Ipodermico»?",
+    a: "I media sono come una <strong>siringa che inietta informazioni direttamente in un pubblico indifeso</strong>. Il pubblico è visto come un «bersaglio facile» (sitting duck) che non può resistere.",
+    es: "Attenzione: questa teoria è in parte un «mito accademico» semplificato — né Lasswell né Lippmann usarono davvero queste parole nei loro scritti."
+  },
+  {
+    q: "Cosa sono i Payne Fund Studies (1929-1933)?",
+    a: "La <strong>prima grande indagine scientifica</strong> sull'impatto del cinema sui giovani. Scoprì che i ragazzi imitavano gli attori (modellamento), provavano emozioni forti e usavano il cinema come «scuola di vita».",
+    es: "Portò alla creazione del Codice Hays: la durissima censura di Hollywood per «ripulire» i film da contenuti sessuali o violenti."
+  },
+  {
+    q: "Cos'è il paradigma degli «Usi e Gratificazioni»?",
+    a: "Proposto da Katz e Lazarsfeld (1955). La domanda cambia: non più «Cosa fanno i media alle persone?» ma <strong>«Cosa fanno le persone CON i media?»</strong>. Il pubblico è attivo e sceglie i media per soddisfare bisogni precisi.",
+    es: "Accendi la TV intenzionalmente: per informarti (bisogno cognitivo), per sentirti meno solo (interazione sociale), per rilassarti (intrattenimento), per confermare i tuoi valori (identità)."
+  },
+  {
+    q: "Quali sono i 4 bisogni soddisfatti dai media secondo Usi e Gratificazioni?",
+    a: "<strong>1. Informativi</strong>: imparare e controllare l'ambiente. <strong>2. Identitari</strong>: cercare conferme ai propri valori. <strong>3. Interazione sociale</strong>: trovare argomenti di conversazione. <strong>4. Intrattenimento</strong>: evadere dallo stress.",
+    es: "Guardi un documentario per informarti (1), un reality per sentirti «normale» (2), un programma per parlarne col collega (3), una commedia per rilassarti (4)."
+  },
+  {
+    q: "Cos'è il «Flusso a Due Fasi» (Two-Step Flow)?",
+    a: "<strong>Fase 1</strong>: i media lanciano una notizia che colpisce prima di tutto gli <em>Opinion Leader</em> (le persone più informate). <strong>Fase 2</strong>: gli Opinion Leader «traducono» e influenzano il resto della comunità attraverso i rapporti personali.",
+    es: "Non hai votato in base alla pubblicità elettorale in radio, ma perché il tuo professore o il tuo amico «esperto» ti ha spiegato le cose."
+  },
+  {
+    q: "Cosa sono gli «Opinion Leader»?",
+    a: "Persone più informate e attente della loro comunità (insegnanti, professionisti, «l'amico che ne sa») che ricevono i messaggi dei media e li <strong>«traducono» e diffondono</strong> alle persone intorno a loro.",
+    es: "Oggi gli Opinion Leader tradizionali si sono affiancati agli influencer digitali, che funzionano allo stesso modo ma su scala enorme."
+  }
+],
+
+5: [
+  {
+    q: "Come la Prima Guerra Mondiale ha trasformato i media in strumenti di propaganda?",
+    a: "Fu la prima guerra filmata e raccontata attraverso i notiziari (newsreel). Il cinema e le immagini, nati per la fantasia, diventarono <strong>potenti armi di propaganda</strong> per costruire il consenso e creare «il nemico perfetto da distruggere».",
+    es: "I manifesti della Prima Guerra Mondiale («Your Country Needs You!») sono esempi classici di propaganda visiva."
+  },
+  {
+    q: "Cosa intende Lasswell per «propaganda»?",
+    a: "Non è solo far cambiare idea. È un processo che <strong>modifica le intenzioni profonde e le azioni delle persone</strong> attraverso manipolazione psicologica e «suggestione sociale diretta».",
+    es: "La propaganda di guerra non dice solo «combatti»: crea paura del nemico, senso di orgoglio nazionale, disumanizzazione dell'avversario."
+  },
+  {
+    q: "Perché Lasswell era pessimista sulla propaganda moderna?",
+    a: "Credeva che la propaganda fosse <strong>ormai inevitabile</strong> nella politica moderna. Le democrazie non potevano eliminarla: dovevano solo imparare ad adattarsi al problema.",
+    es: "Non è una posizione ottimista: dice che siamo condannati a vivere in un mondo dove l'informazione è sempre anche manipolazione."
+  },
+  {
+    q: "Perché le teorie di Lasswell valgono ancora oggi?",
+    a: "Anche se i media sono cambiati (smartphone, algoritmi, IA), le <strong>dinamiche di potere e persuasione restano uguali</strong>. Viviamo in una «guerra dell'informazione» con narrazioni politiche contrapposte.",
+    es: "Al-Jazeera vs CNN, la propaganda russa vs quella occidentale: è esattamente il sistema di «realtà contesa» che Lasswell aveva descritto."
+  },
+  {
+    q: "Cos'è il «Comportamentismo» applicato ai media?",
+    a: "Modello <em>Stimolo → Risposta</em>: se la radio manda uno stimolo, il pubblico reagisce in modo <strong>uniforme e prevedibile</strong>, come un riflesso condizionato. Le persone sono viste come burattini guidati dagli istinti.",
+    es: "Come il cane di Pavlov che saliva sentendo il campanello: ascolta propaganda, reagisci in modo automatico."
+  },
+  {
+    q: "Come si passa dagli «effetti forti» agli «effetti segmentati»?",
+    a: "Le prime ricerche sul campo rivelano che il pubblico <strong>non è una massa indistinta</strong>. Le persone reagiscono diversamente a seconda di età, cultura e psicologia. Si passa dal semplice stimolo-risposta a una teoria degli effetti differenziati.",
+    es: "Un film violento può spaventare un bambino, annoiare un adulto e affascinare un adolescente: stesso stimolo, risposte diverse."
+  },
+  {
+    q: "Qual è la «critica del capitalismo» al paradigma degli Usi e Gratificazioni?",
+    a: "La libertà di scegliere cosa guardare è solo una <strong>grande illusione ideologica</strong>. Siamo «liberi» dentro un «recinto» creato dal sistema economico che ci trasforma in consumatori e ci sfrutta.",
+    es: "Pensi di scegliere liberamente cosa vedere su Netflix, ma l'algoritmo ha già ristretto le tue scelte basandosi sui tuoi dati."
+  }
+],
+
+6: [
+  {
+    q: "Cos'è l'«Agenda Setting» (McCombs e Shaw, 1972)?",
+    a: "I media non ti dicono <em>cosa pensare</em>, ma ti dicono <strong>a cosa pensare</strong>. Trasferiscono l'importanza (la «salience») da un evento alla nostra mente: decidono quali temi diventano le nostre preoccupazioni principali.",
+    es: "Se i telegiornali parlano per un mese solo di furti, quello diventa il problema principale nella tua mente, anche se i furti sono statisticamente in calo."
+  },
+  {
+    q: "Cos'è il «Priming» (l'innesco)?",
+    a: "Il «fratello» dell'Agenda Setting. Il Priming è il processo con cui i media <strong>ti forniscono i criteri per giudicare le cose</strong>, rendendo certi concetti più «accessibili» nella tua memoria.",
+    es: "Se i media martellano sul tema della criminalità, userai proprio «la lotta alla criminalità» come criterio per valutare un candidato sindaco, ignorando tutto il resto."
+  },
+  {
+    q: "Cos'è la «Teoria della Coltivazione» (Gerbner, 1976)?",
+    a: "Guardare molta televisione ha effetti <strong>lenti ma potentissimi</strong>: la TV «coltiva» le nostre convinzioni nel tempo, proponendoci un mondo fatto di stereotipi. Gli heavy viewers (chi guarda moltissima TV) finiscono per confondere il mondo reale con quello televisivo.",
+    es: "Chi guarda molti telegiornali o film violenti tende a credere che il mondo sia più pericoloso di quanto sia realmente."
+  },
+  {
+    q: "Cos'è la «Mean World Syndrome» (Sindrome del mondo cattivo)?",
+    a: "A forza di guardare notiziari o film violenti, lo spettatore si convince che il mondo là fuori sia <strong>pieno di pericoli e criminali</strong>, sviluppando una paura esagerata rispetto alla realtà.",
+    es: "Una persona che guarda molti telegiornali di cronaca nera tende a esagerare il rischio di essere vittima di un crimine."
+  },
+  {
+    q: "Cos'è la «Spirale del Silenzio» (Noelle-Neumann, 1977)?",
+    a: "Le persone hanno paura dell'isolamento sociale. Se si accorgono che la loro opinione è in minoranza, <strong>tacciono</strong>. I media amplificano questa spirale facendo sembrare alcune opinioni più forti di quanto siano.",
+    es: "Se noti che tutti intorno a te sostengono una certa idea politica, tendi a non esprimere la tua opinione contraria, per paura di essere escluso."
+  },
+  {
+    q: "Cosa sono le «Echo Chambers» (camere dell'eco)?",
+    a: "Bolle digitali create dagli algoritmi in cui <strong>vediamo solo contenuti che confermano le nostre idee</strong>. Non siamo esposti a opinioni diverse, e la disinformazione si diffonde velocissima.",
+    es: "Se segui solo profili che la pensano come te su Instagram, l'algoritmo ti mostrerà solo contenuti simili, rafforzando sempre di più le tue convinzioni."
+  },
+  {
+    q: "Come i social media hanno trasformato il «Flusso a Due Fasi»?",
+    a: "Oggi chiunque può diventare un Opinion Leader guadagnando follower. Si è passati al <strong>«Flusso a più fasi» (Multi-Step Flow)</strong>. Ma l'illusione di libertà nasconde che gli algoritmi e i Big Data stanno ricreando una versione moderna dell'Ago Ipodermico.",
+    es: "Un influencer su TikTok funziona come un Opinion Leader: raccoglie e «traduce» informazioni per milioni di follower."
+  }
+],
+
+7: [
+  {
+    q: "Qual era il grande problema della ricerca sugli «effetti» dei media?",
+    a: "In 90 anni di studi, quasi nessuno si era mai fermato a dare una <strong>definizione precisa e scientifica</strong> di cosa fosse un «effetto». Lo studioso W. James Potter scoprì questo enorme vuoto concettuale.",
+    es: "È come studiare le malattie senza mai definire cosa sia «essere malati»: si misurano i sintomi senza capire il fenomeno di fondo."
+  },
+  {
+    q: "Cos'è il «Positivismo» nella ricerca sui media?",
+    a: "Approccio che vuole usare gli <strong>stessi metodi della fisica o della matematica</strong>: numeri, dati oggettivi, fatti misurabili, senza opinioni personali.",
+    es: "Studio positivista: attacchi sensori a un ragazzo e misuri il battito cardiaco mentre gioca a un videogioco violento."
+  },
+  {
+    q: "Cos'è l'«Interpretivismo» nella ricerca sui media?",
+    a: "Approccio opposto: gli esseri umani hanno emozioni e percezioni, quindi non possiamo misurare tutto con i numeri. Bisogna <strong>interpretare i significati e le esperienze</strong>, accettando che la ricerca non sarà mai pura e oggettiva.",
+    es: "Studio interpretivista: ti siedi a parlare con il ragazzo e gli chiedi cosa significa per lui la violenza nel videogioco."
+  },
+  {
+    q: "Quali sono i 3 metodi per definire un «effetto» secondo Potter?",
+    a: "<strong>1. Ostensivo</strong> (sbagliato): fai solo esempi senza definire. <strong>2. Primitivo</strong> (sbagliato): dai per scontato che tutti sappiano. <strong>3. Formale</strong> (quello giusto): definizione chiara, sistematica, verificabile.",
+    es: "Solo il metodo formale permette alla scienza di progredire: senza definizioni precise, non si può confrontare una ricerca con un'altra."
+  },
+  {
+    q: "Com'è definito formalmente un «effetto dei media» secondo Potter?",
+    a: "Un effetto dei media è <strong>un cambiamento reale nei risultati delle persone (o della società), causato dall'esposizione a un contenuto dei media</strong>.",
+    es: "Un bambino gioca ad Animal Crossing e impara come funziona il mercato: quello è un effetto educativo reale, anche se il gioco non lo aveva pianificato."
+  },
+  {
+    q: "Cos'è la «Baseline» (linea di base) e la «Soglia di manifestazione»?",
+    a: "La <strong>Baseline</strong> è lo stato di partenza di una persona prima dell'esposizione ai media. La <strong>Soglia di manifestazione</strong> è il momento in cui un effetto diventa finalmente visibile.",
+    es: "Come l'acqua in una pentola: il fuoco (il media) scalda l'acqua (la persona), ma le bolle (l'effetto) si vedono solo quando si raggiungono i 100 gradi."
+  },
+  {
+    q: "Quali sono le 4 dinamiche di cambiamento prodotte dai media?",
+    a: "<strong>1. Graduale a lungo termine</strong>: cambiamento lento nel tempo. <strong>2. Rinforzo</strong>: rafforza idee già presenti. <strong>3. Immediato</strong>: cambiamento istantaneo. <strong>4. Fluttuazione breve</strong>: emozione temporanea che svanisce.",
+    es: "1. Anni di documentari → decidi di studiare biologia. 2. La TV conferma che sei di destra. 3. Vedi una pubblicità e compri subito. 4. Piangi a un film, domani sei normale."
+  }
+],
+
+8: [
+  {
+    q: "Perché si passa dal concetto di «massa» a quello di «pubblici»?",
+    a: "Con i Payne Fund Studies si scopre che le persone <strong>non sono tutte uguali</strong>: reagiscono diversamente a seconda dell'età, del carattere, del contesto. Non si parla più di massa anonima, ma di <em>Pubblici</em> con identità e gusti propri.",
+    es: "Un film degli anni '30 colpiva in modo diverso un adulto e un ragazzo, un uomo e una donna, un operaio e un borghese."
+  },
+  {
+    q: "Qual è la differenza tra «Ricerca Amministrativa» e «Ricerca Critica»?",
+    a: "<strong>Amministrativa</strong>: fatta per aziende e partiti. Chiede «come si vende di più?». <strong>Critica</strong>: non le interessa vendere. Chiede «chi controlla i media? Come ci manipolano?». Nasconde una differenza politica: chi vede il capitalismo come naturale (amministrativa) e chi come oppressivo (critica).",
+    es: "Nielsen che misura gli ascolti TV per venderli alle aziende = amministrativa. Noam Chomsky che analizza come i media servono il potere = critica."
+  },
+  {
+    q: "Cos'è l'«Industria Culturale» secondo Adorno e Horkheimer?",
+    a: "La cultura non è più arte libera: è diventata una <strong>merce prodotta in serie in una fabbrica</strong>. Non serve a liberare l'uomo, ma a dominarlo: ti stanca al lavoro, poi ti offre intrattenimento standardizzato perché tu non pensi, non protesti, non ti ribelli.",
+    es: "Come dire che Netflix e i reality show servono a tenerti seduto sul divano soddisfatto, invece di farti arrabbiare per le ingiustizie sociali."
+  },
+  {
+    q: "Cos'è l'«Egemonia Culturale» di Gramsci?",
+    a: "Il potere non si mantiene solo con la forza. Si mantiene con un <strong>potere «morbido» e invisibile</strong>: la classe dominante usa scuola, chiesa e media per diffondere i propri valori, finché la gente li considera naturali e propri.",
+    es: "L'idea che «il lavoro duro porta sempre al successo» è un mito culturale promosso dai media per far accettare le disuguaglianze sociali."
+  },
+  {
+    q: "Cosa significa «Pessimismo dell'intelligenza, ottimismo della volontà» (Gramsci)?",
+    a: "La <strong>mente deve vedere i problemi</strong> con lucidità (pessimismo dell'intelligenza), ma la <strong>volontà deve spingerci a combatterli</strong> (ottimismo della volontà). Diversamente da Adorno e Horkheimer, Gramsci crede nel cambiamento.",
+    es: "Sai che il sistema è ingiusto (pessimismo) ma ti batti per cambiarlo (ottimismo). Non ti arrendi."
+  },
+  {
+    q: "Cos'è la «Società dello Spettacolo» di Guy Debord (1967)?",
+    a: "Il capitalismo non produce più solo merci, ma produce <strong>immagini</strong>. La vita reale è stata sostituita dalle immagini: non viviamo più le esperienze, le <em>guardiamo</em> scorrere su uno schermo.",
+    es: "Vai in un concerto ma passi tutto il tempo a filmarlo per i social, invece di viverlo. L'immagine dell'esperienza sostituisce l'esperienza stessa."
+  },
+  {
+    q: "Cos'è il «Capitalismo Digitale» secondo Christian Fuchs?",
+    a: "Nei social media, <strong>il prodotto sei tu</strong>. Le piattaforme «estraggono» i tuoi dati e le tue abitudini per venderle agli inserzionisti. È una forma moderna di sfruttamento del lavoro: lavori per queste aziende gratis, producendo contenuti e dati.",
+    es: "Ogni post che metti su Instagram produce dati che Facebook vende agli inserzionisti. Tu lavori, loro guadagnano."
+  },
+  {
+    q: "Cos'è lo «Slacktivism»?",
+    a: "L'<strong>attivismo per finta</strong>: credere di aver fatto la rivoluzione solo perché hai messo un «Mi piace» o condiviso un hashtag dal divano, senza fare nulla di concreto.",
+    es: "Condividi il post di #BlackLivesMatter e pensi di aver contribuito alla lotta contro il razzismo, ma poi non fai nulla di più."
+  }
+],
+
+9: [
+  {
+    q: "Cosa significa «decostruire» i media?",
+    a: "Non limitarsi a misurare gli effetti, ma <strong>smontarli pezzo per pezzo</strong> per svelare i meccanismi di potere nascosti al loro interno. Analizzare chi controlla, quali ideologie trasmettono, come costruiscono i significati.",
+    es: "Non chiederti solo «questo film mi è piaciuto?» ma «chi l'ha prodotto? Quali valori promuove? Chi viene rappresentato e come?»"
+  },
+  {
+    q: "Cos'è il CCCS di Birmingham e quando nasce?",
+    a: "Il <em>Centre for Contemporary Cultural Studies</em>, fondato a Birmingham nel <strong>1964</strong> da Richard Hoggart. È il luogo dove nascono gli Studi Culturali: un approccio rivoluzionario che studia la cultura quotidiana di tutti, non solo delle élite.",
+    es: "Per la prima volta si studia seriamente la cultura operaia, i fumetti, la musica pop: cose che prima erano considerate di poco valore."
+  },
+  {
+    q: "Come gli Studi Culturali cambiano la definizione di «cultura»?",
+    a: "La cultura non è più una «tradizione da tramandare» riservata ai ricchi. Grazie a Raymond Williams, si capisce che è un <strong>processo vivo e dinamico</strong>, è il «senso comune», le pratiche quotidiane. Anche la classe operaia fa cultura!",
+    es: "Guardare la TV, leggere un fumetto, ascoltare musica pop: tutto questo è cultura degna di studio."
+  },
+  {
+    q: "Cosa insegna Roland Barthes sui media?",
+    a: "I media ci mostrano la realtà facendocela sembrare «naturale» e ovvia. In realtà è una <strong>costruzione ideologica</strong>. I media creano «Miti»: meccanismi che prendono un'ideologia e la fanno sembrare una legge di natura.",
+    es: "Il ruolo «naturale» della donna a casa e dell'uomo al lavoro non è natura: è un mito culturale che la TV del passato presentava come ovvio."
+  },
+  {
+    q: "Cos'è l'«Egemonia» e il «Bracconaggio» secondo De Certeau?",
+    a: "<strong>Egemonia (Strategie)</strong>: il potere crea regole, luoghi chiusi, programmi TV e impone significati. <strong>Bracconaggio (Tattiche)</strong>: le persone comuni, senza potere, agiscono di nascosto, trasformando creativamente ciò che viene loro imposto.",
+    es: "Guardi un programma spazzatura (strategia del potere) ma invece di farti «lavare il cervello», lo usi per fare ironia con gli amici e creare meme (tattica/bracconaggio)."
+  },
+  {
+    q: "Cos'è il modello «Encoding/Decoding» di Stuart Hall?",
+    a: "Chi crea un programma TV lo <strong>codifica</strong> (inserisce un significato preciso). Chi lo guarda lo <strong>decodifica</strong> (interpreta). Ma non tutti lo fanno allo stesso modo! Esistono tre tipi di lettura.",
+    es: "Lo stesso telegiornale viene letto in modo diverso da un operaio, un imprenditore e un immigrato."
+  },
+  {
+    q: "Quali sono le tre «letture» possibili di Stuart Hall?",
+    a: "<strong>1. Lettura Preferita</strong>: sei d'accordo e capisci come voleva chi ha creato. <strong>2. Lettura Negoziata</strong>: accetti il messaggio generale ma fai eccezioni. <strong>3. Lettura Oppositiva</strong>: capisci il messaggio ma lo rifiuti totalmente.",
+    es: "Un film di propaganda bellica: 1. «La guerra è giusta!» 2. «Capisco il punto, ma non è così semplice.» 3. «Questo film è manipolazione pura.»"
+  },
+  {
+    q: "Cosa sono i «Postcolonial Media Studies»?",
+    a: "Un approccio che critica l'<strong>eurocentrismo</strong> degli studi sui media: per decenni si è guardato solo all'Occidente. Bisogna adottare una prospettiva de-occidentalizzata e guardare al «Global South».",
+    es: "Internet porta «progresso» in Occidente, ma in un Paese ex-colonizzato può portare nuove forme di dipendenza economica e logiche di potere coloniale."
+  },
+  {
+    q: "Cos'è la «Svolta Etnografica» negli Studi Culturali?",
+    a: "Per capire i media, i ricercatori smettono di usare statistiche fredde e vanno <strong>letteralmente a casa delle persone</strong>, per osservare come una famiglia guarda la TV, sceglie i programmi e ne discute.",
+    es: "Morley studia come il pubblico inglese interpreta il telegiornale «Nationwide»: scopre che persone diverse interpretano le stesse notizie in modo completamente diverso."
+  }
+],
+
+10: [
+  {
+    q: "Cos'è la Semiotica e di cosa si occupa?",
+    a: "Studia i processi di comunicazione e come gli esseri umani creano «segni» per dare un <strong>significato alla realtà</strong>. Per la semiotica, la realtà non è un dato oggettivo: è il risultato delle parole e dei simboli che usiamo.",
+    es: "«Questa non è una pipa» (Magritte): quello che vedi nel quadro non è una pipa vera, ma solo una rappresentazione, un segno."
+  },
+  {
+    q: "Cos'è un «Testo» per la semiotica?",
+    a: "Non solo un libro scritto! Un film, una fotografia, un videogioco, una pubblicità: tutto ciò che <strong>comunica significati</strong> è un testo. Secondo Eco, il testo è come una macchina che ha bisogno di un essere umano per essere accesa e interpretata.",
+    es: "Avatar non è solo un film: è un «testo» che trasmette valori ideologici analizzabili."
+  },
+  {
+    q: "Cos'è il «messaggio in bottiglia» e gli «Effetti di senso»?",
+    a: "Una volta pubblicato, un testo si <strong>stacca dal suo creatore</strong> e diventa un «messaggio in bottiglia» che naviga da solo. Il semiologo non chiede «cosa voleva dire l'autore?» ma analizza quali <em>effetti di senso</em> (significati, emozioni) il testo produce.",
+    es: "Il semiologo studia i jump cut nel film di Godard, non la biografia del regista: analizza come quella tecnica trasmette senso di caos."
+  },
+  {
+    q: "Chi è Ferdinand de Saussure e cos'è lo Strutturalismo?",
+    a: "Padre della linguistica moderna. Lo <strong>Strutturalismo</strong> dice che nessun segno ha significato da solo: le cose hanno senso solo all'interno di un <em>sistema di regole</em> convenzionali inventate dall'uomo.",
+    es: "Il pomodoro è un frutto o una verdura? Dipende dal sistema di regole: quello dei botanici (frutto) o quello dei cuochi (verdura)."
+  },
+  {
+    q: "Cos'è la differenza tra «Langue» e «Parole»?",
+    a: "<strong>Langue</strong>: il sistema astratto, le regole della grammatica condivise da un intero popolo. È stabile e sociale. <strong>Parole</strong>: l'uso concreto e individuale che ogni persona fa di quelle regole quando parla.",
+    es: "Langue = il manuale delle regole degli scacchi (uguale per tutti). Parole = la mossa specifica che tu decidi di fare nella tua partita."
+  },
+  {
+    q: "Cos'è il «Segno» di Saussure? Significante e Significato?",
+    a: "Il segno ha due facce inseparabili: il <strong>Significante</strong> (la parte fisica: il suono o le lettere scritte) e il <strong>Significato</strong> (il concetto mentale che ti compare nel cervello). La loro unione è <em>arbitraria</em>: non c'è nessun motivo naturale.",
+    es: "Le lettere A-L-B-E-R-O (significante) richiamano l'idea di pianta con tronco e foglie (significato). Ma in inglese si dice TREE: pura convenzione umana!"
+  },
+  {
+    q: "Cos'è l'«Arbitrarietà del segno»?",
+    a: "La grandissima scoperta di Saussure: non c'è <strong>nessun legame naturale o magico</strong> tra il suono di una parola e l'oggetto che rappresenta. Il legame è totalmente inventato e convenzionale, deciso dagli esseri umani.",
+    es: "Perché il cane si chiama «cane» in italiano, «dog» in inglese e «Hund» in tedesco? Per pura convenzione storica, non perché assomigli a qualcosa."
+  },
+  {
+    q: "Cos'è la «Denotazione» secondo Barthes?",
+    a: "Il <strong>livello superficiale</strong> di un'immagine o testo: quello che vedi letteralmente e oggettivamente con i tuoi occhi, senza interpretazioni.",
+    es: "Sulla copertina di Paris Match (Barthes): vedo un giovane soldato africano in divisa francese che fa il saluto militare."
+  },
+  {
+    q: "Cos'è la «Connotazione» secondo Barthes?",
+    a: "Il <strong>livello profondo</strong>: il significato nascosto, i valori ideologici che quell'immagine ti sta suggerendo senza dirtelo esplicitamente. È qui che vivono i <em>Miti</em>.",
+    es: "La stessa copertina di Paris Match connota: «l'Impero Coloniale francese è giusto e meraviglioso, persino gli africani sono felici di servire la Francia». Nasconde la violenza del colonialismo."
+  },
+  {
+    q: "Cos'è il «Mito» secondo Barthes?",
+    a: "Un meccanismo subdolo che prende un'ideologia politica o culturale e la fa sembrare una <strong>legge di natura indiscutibile</strong>. Il mito fa passare per universale qualcosa che è stato deciso a tavolino da chi ha il potere.",
+    es: "Il film Avatar sembra ecologista e progressista (denotazione), ma nasconde il mito del «Salvatore Bianco»: i popoli indigeni (gli alieni blu) non sanno salvarsi da soli e hanno bisogno di un uomo bianco che li guidi (connotazione)."
+  }
+],
+
+11: [
+  {
+    q: "Cos'è lo «Schema narrativo canonico» (Propp / Greimas)?",
+    a: "Lo studioso Propp ha scoperto che tutte le fiabe del mondo seguono lo stesso <strong>«scheletro»</strong>: c'è un equilibrio iniziale, poi una rottura (il cattivo rapisce la principessa), poi le peripezie dell'eroe, infine il ristabilimento dell'equilibrio.",
+    es: "Questo schema funziona per Biancaneve, ma anche per un film Marvel o per Super Mario."
+  },
+  {
+    q: "Cos'è il «Modello Attanziale» di Greimas? Cos'è un «Attante»?",
+    a: "Un <strong>Attante non è un personaggio</strong>, è una <em>funzione logica</em> nella storia. 6 ruoli fissi: <strong>Destinatore</strong> (chi dà l'incarico), <strong>Soggetto</strong> (il protagonista), <strong>Oggetto di valore</strong> (cosa si cerca), <strong>Destinatario</strong> (a chi va), <strong>Adiuvanti</strong> (aiutanti), <strong>Opponenti</strong> (nemici).",
+    es: "In Il grande sonno: la donna (Destinatore) → Marlowe (Soggetto) cerca il marito rapito (Oggetto) → la polizia aiuta (Adiuvante) → i criminali ostacolano (Opponenti). Identico a Super Mario!"
+  },
+  {
+    q: "Cos'è il «Montaggio delle attrazioni» di Ejzenštejn?",
+    a: "Una tecnica rivoluzionaria: unire due immagini <strong>completamente diverse</strong> per creare nella mente dello spettatore una <em>metafora esplosiva</em>. Il significato nasce dall'accostamento, non dalla singola immagine.",
+    es: "Nel film Sciopero!: polizia che spara agli operai → taglia su un bue squartato al mattatoio. Messaggio: «gli operai vengono trattati come carne da macello»."
+  },
+  {
+    q: "Come Leni Riefenstahl usava il cinema per fare propaganda nazista?",
+    a: "In Il trionfo della volontà (1935) non usava parole, ma la <strong>«messa in scena»</strong>: Hitler inquadrato dal basso per sembrare un dio, riprese aeree per mostrare la grandiosità dell'esercito, musiche epiche. La tecnica costruisce il mito.",
+    es: "Inquadrare qualcuno dal basso verso l'alto lo fa sembrare potente e dominante: è una scelta visiva con un effetto ideologico preciso."
+  },
+  {
+    q: "Cos'è lo «Strutturalismo»? Qual è il suo difetto?",
+    a: "Approccio che studia i <strong>Codici</strong> (sistemi di regole condivise) che permettono la comunicazione. Il significato non sta negli oggetti ma nelle <em>relazioni tra segni</em>. Difetto: vede gli esseri umani come semplici «esecutori di regole», ignorando libertà e cambiamento storico.",
+    es: "Capisco la parola «tavolo» perché tu e io abbiamo accettato le stesse regole del codice «Lingua Italiana»."
+  },
+  {
+    q: "Cos'è il «Post-strutturalismo» e la «Decostruzione» di Derrida?",
+    a: "Derrida si ribella all'idea che il linguaggio abbia significati fissi. La sua <strong>Decostruzione</strong> dice che il significato ci «scivola sempre via dalle dita» (lo chiama <em>Différance</em>, con la «a»). La cultura non è un sistema ordinato, ma un campo di crepe e contraddizioni.",
+    es: "Il rischio? Se tutto è ambiguo e niente ha significato fisso, rischiamo di non credere più a nulla — ed è qui che nascono le fake news e la post-verità."
+  },
+  {
+    q: "Come Peirce migliora Saussure con il «Referente»?",
+    a: "Saussure vedeva il segno come fatto di due cose (significante + significato). Peirce aggiunge un <strong>terzo polo</strong>: il <em>Referente</em>, cioè l'oggetto fisico nel mondo reale. Quando dico «albero» non unisco solo suono e idea, ma mi riferisco all'albero vero in giardino.",
+    es: "Saussure: albero = suono + idea astratta. Peirce: albero = suono + idea + quella pianta vera con le foglie che c'è fuori dalla finestra."
+  },
+  {
+    q: "Cos'è la «Sociosemiotica» di Umberto Eco e le 3 Intenzioni?",
+    a: "Eco dice che un testo si scontra con la società e le ideologie. Tre forze in gioco: <strong>Intentio Auctoris</strong> (cosa voleva l'autore), <strong>Intentio Lectoris</strong> (cosa ci vuoi vedere tu), <strong>Intentio Operis</strong> (la più importante per la semiotica: cosa l'opera strutturalmente ti permette di capire).",
+    es: "Guardare una pubblicità di profumi solo per l'estetica delle luci (Intentio Lectoris) ignorando il messaggio commerciale (Intentio Auctoris)."
+  },
+  {
+    q: "Cos'è la «Decodifica Aberrante» secondo Eco?",
+    a: "Quando il destinatario interpreta un messaggio in modo <strong>completamente diverso</strong> da come voleva chi lo ha creato. Non è un errore: significa che emittente e destinatario hanno <em>vocabolari culturali diversi</em>.",
+    es: "Esiste anche la Codifica aberrante: quando chi crea il messaggio lo fa così male (articolo incomprensibile, film girato malissimo) che nessuno riesce a capirlo."
+  },
+  {
+    q: "Quali sono le 3 posizioni di Stuart Hall davanti a un messaggio mediale?",
+    a: "<strong>1. Dominante-Egemonica</strong>: accetti il messaggio esattamente come voleva chi lo ha creato. <strong>2. Negoziata</strong>: accetti l'idea generale ma fai eccezioni. <strong>3. Oppositiva</strong>: capisci il messaggio ma lo rifiuti totalmente.",
+    es: "Vedi uno spot pro-guerra: 1. «Che bello combattere per la patria!» 2. «Capisco il patriottismo, ma questa guerra no.» 3. «Questo spot è propaganda bellica pura e semplice.»"
+  }
+],
+
+12: [
+  {
+    q: "Cos'è la «Rimediazione» secondo Bolter e Grusin?",
+    a: "I media non nascono dal nulla (<em>Nihil ex nihilo</em>). Un nuovo medium prende le tecniche e i linguaggi di un vecchio medium e li <strong>assorbe, trasforma e rimodella</strong>. I media sono «prodotti storici».",
+    es: "Il cinema delle origini rimediava il teatro (inquadrature fisse come se fossi in platea) e la fotografia. Anche «Mise-en-scène» è un termine rubato dal palcoscenico teatrale!"
+  },
+  {
+    q: "Cos'è l'«Immediatezza» in un medium?",
+    a: "È il desiderio che il medium <strong>sparisca dalla vista</strong>, diventando trasparente come il vetro di una finestra. Lo spettatore ha l'illusione di essere in contatto diretto con la realtà, dimenticando lo schermo.",
+    es: "La Realtà Virtuale (VR) è l'esempio estremo: ti metti il casco e ti «dimentichi» di avere un dispositivo in faccia, sentendoti fisicamente dentro il mondo virtuale (Embodiment)."
+  },
+  {
+    q: "Cos'è l'«Ipermediazione» in un medium?",
+    a: "È il desiderio opposto all'immediatezza. Il medium è «opaco»: <strong>non vuole sparire, ma farsi notare</strong>. Moltiplica le interfacce, ti fa vedere bottoni e finestre, ricordandoti che stai usando una macchina.",
+    es: "Una pagina web piena di link, pop-up e widget è ipermediazione: il medium stesso è in primo piano."
+  },
+  {
+    q: "Cos'è il «Paradosso dell'Immediatezza»?",
+    a: "Per far sembrare una cosa «naturale» e trasparente, serve una <strong>tecnologia complicatissima</strong>! Il trucco più sofisticato è quello che non si vede.",
+    es: "In Terminator 2 il robot è fatto al computer: da un lato lo spettatore sa che è finto (opaco), dall'altro è così convincente da sembrare reale (trasparente). I due effetti coesistono."
+  },
+  {
+    q: "Cos'è «Rompere la quarta parete»?",
+    a: "Quando il regista fa parlare un attore <strong>direttamente al pubblico</strong>, guardando in camera. Viola il «patto di sospensione dell'incredulità», ricordando allo spettatore che sta guardando un film.",
+    es: "Deadpool che si rivolge al pubblico durante i combattimenti è il caso più famoso di rottura della quarta parete."
+  },
+  {
+    q: "Cos'è la differenza tra «Storia» e «Discorso» in narratologia?",
+    a: "<strong>Storia</strong> (il «che cosa»): l'elenco dei fatti in ordine logico. <strong>Discorso o Récit</strong> (il «come»): il modo in cui il regista decide di raccontarti quei fatti. Parte dalla fine? Usa flashback? Usa un narratore esterno?",
+    es: "Citizen Kane racconta la storia di un uomo (stessa storia) ma parte dalla sua morte e poi ricostruisce il passato in modo non lineare (discorso originalissimo)."
+  },
+  {
+    q: "Cos'è il «Transmedia Storytelling»?",
+    a: "Una grande storia viene <strong>spezzettata e ogni pezzetto raccontato su un medium diverso</strong> (cinema, videogioco, fumetto). L'obiettivo industriale è fidelizzare il pubblico e creare grandi Franchise commerciali.",
+    es: "L'universo Marvel: film al cinema, serie su Disney+, fumetti, videogiochi — ogni canale racconta una parte diversa dello stesso mondo."
+  },
+  {
+    q: "Quali sono le 4 strategie del Transmedia Storytelling secondo Scolari?",
+    a: "<strong>1. Microstorie interstiziali</strong>: riempiono il «buco» tra due film. <strong>2. Storie Parallele</strong>: spin-off di un personaggio secondario. <strong>3. Storie Periferiche</strong>: satelliti lontani dalla storia centrale. <strong>4. User-generated content</strong>: i fan creano le proprie storie sui personaggi.",
+    es: "Un fumetto che spiega cosa ha fatto Batman tra un film e l'altro è una microstoria interstiziale."
+  },
+  {
+    q: "Cos'è l'«Embodiment» nella Realtà Virtuale?",
+    a: "È la sensazione fisica di <strong>«essere dentro»</strong> il mondo virtuale: ti dimentichi dello schermo e hai l'illusione di essere fisicamente presente in quello spazio. È il massimo dell'immediatezza.",
+    es: "Con il visore VR, quando ti giri per guardare alle spalle, il mondo virtuale risponde al tuo movimento: il tuo corpo «abita» davvero quello spazio."
+  }
+],
+
+13: [
+  {
+    q: "Perché l'esperienza mediale non è mai «naturale»?",
+    a: "Secondo Eugeni, l'esperienza davanti a uno schermo ha sempre un <strong>grado di artificialità</strong>: è stata progettata e pianificata da qualcun altro per farti provare emozioni precise. C'è sempre un «design» dietro.",
+    es: "The Truman Show è l'esempio perfetto: il protagonista crede che la sua vita sia reale, ma è uno studio televisivo progettato nei minimi dettagli da un regista."
+  },
+  {
+    q: "Quali sono le 3 dimensioni dell'esperienza mediale secondo Eugeni?",
+    a: "<strong>1. Materiale</strong>: l'oggetto fisico (lo schermo, il divano). <strong>2. Estetico-linguistica</strong>: immagini, suoni, colori, movimenti di telecamera. <strong>3. Progettuale</strong>: il mondo raccontato e il modo in cui il regista ha pianificato il tuo coinvolgimento.",
+    es: "Guardare un film al cinema: 1. La poltrona e lo schermo enorme. 2. Le musiche e le inquadrature. 3. La storia e il modo in cui il regista ti tiene con il fiato sospeso."
+  },
+  {
+    q: "Cos'è l'«Ecologia Mediale»?",
+    a: "I media non vivono mai isolati. Come in un bosco, <strong>interagiscono e competono per sopravvivere</strong>. L'arrivo di un nuovo medium trasforma l'intero ecosistema.",
+    es: "Netflix ha costretto i cinema a cambiare per sopravvivere. Instagram ha spostato l'attenzione dai blog ai Reel brevi. L'abitudine ai video brevissimi riduce il nostro attention span."
+  },
+  {
+    q: "Qual è la differenza tra «Spazio» e «Luogo»?",
+    a: "<strong>Spazio</strong>: il concetto fisico (la camera da letto, l'autobus, la sala cinema). <strong>Luogo</strong>: il concetto sociale ed emotivo (il «rito» familiare davanti alla TV, il relax dopo il lavoro, il senso di appartenenza).",
+    es: "La sala buia del cinema non è solo uno spazio fisico: è un luogo carico di significati rituali e sociali condivisi."
+  },
+  {
+    q: "Quali sono le dimensioni analitiche per descrivere le abitudini mediali?",
+    a: "<strong>Sincronia vs Asincronia</strong> (in diretta o quando vuoi). <strong>Individualità vs Socialità</strong>. <strong>Fruizione attiva vs Passiva</strong>. <strong>Linearità vs Non-linearità</strong>. <strong>Immersione vs Multitasking</strong>.",
+    es: "Netflix è asincrono, individuale (spesso), non lineare (scegli tu), e spesso usato in multitasking (serie sul divano col telefono in mano)."
+  },
+  {
+    q: "Come si analizza un medium con le 3 lenti di Wilk e Askew?",
+    a: "<strong>1. Testuale/Rappresentativa</strong>: analizza i significati e le ideologie. <strong>2. Tecnologica/Procedurale</strong>: analizza le regole, i bottoni, le interfacce. <strong>3. Sociale-etnografica</strong>: analizza i contesti fisici e sociali di consumo.",
+    es: "Donkey Kong: 1. Il cliché maschilista della damigella da salvare. 2. La meccanica dei salti e del joystick. 3. Le sale giochi anni '80 come luogo di socializzazione degli adolescenti."
+  },
+  {
+    q: "Cos'è la «Cronofagia»?",
+    a: "Il telefono «<strong>mangia il nostro tempo</strong>», rubandolo alle relazioni umane reali per immergerci in continue notifiche e brevi ondate di contenuti.",
+    es: "Controlli il telefono decine di volte al giorno senza rendertene conto: ogni notifica è un piccolo morso al tuo tempo libero e alle relazioni reali."
+  },
+  {
+    q: "Come è cambiato il «luogo» del cinema nel corso della storia?",
+    a: "Dalle <strong>lanterne magiche</strong> nei caffè (magia della tecnologia), alla <strong>sala buia</strong> come rito collettivo, ai <strong>multiplex</strong> (blockbuster e IMAX), ai <strong>cineclub</strong> per cinefili, fino allo <strong>streaming</strong> che porta il cinema ovunque.",
+    es: "Il VHS negli anni '80 fu rivoluzionario: nacque l'asincronia e il rituale di andare al Blockbuster a scegliere il film della serata."
+  },
+  {
+    q: "Cos'è il «Binge watching»?",
+    a: "Il comportamento di guardare molti episodi di una serie <strong>tutti di fila</strong>, senza pausa, tipico delle piattaforme on-demand. La piattaforma ti fa trovare automaticamente l'episodio successivo.",
+    es: "Prima aspettavi una settimana tra un episodio e l'altro. Ora guardi l'intera stagione in un weekend: il ritmo del consumo mediale è cambiato radicalmente."
+  }
+],
+
+14: [
+  {
+    q: "Cos'è la «Piattaformizzazione»?",
+    a: "Le grandi piattaforme digitali (YouTube, Instagram, TikTok) ci danno l'<strong>illusione di essere liberi</strong>, ma in realtà ci chiudono in ecosistemi con regole ferree. Sono i proprietari a decidere chi ha visibilità, come si monetizza, cosa si vede.",
+    es: "Puoi «liberamente» postare su Instagram, ma l'algoritmo di Meta decide se il tuo contenuto viene visto da 10 persone o da 10 milioni."
+  },
+  {
+    q: "Cos'è un «algoritmo» nella sua forma base?",
+    a: "Una sequenza di istruzioni che prende dei <strong>dati in entrata (input)</strong> e li trasforma in un risultato <strong>(output)</strong>. Come una ricetta di cucina: hai gli ingredienti, segui i passaggi, ottieni il piatto.",
+    es: "L'algoritmo di Netflix prende in input i tuoi dati di visione e in output ti consiglia il prossimo film da guardare."
+  },
+  {
+    q: "Cos'è il «Machine Learning supervisionato»?",
+    a: "Gli esseri umani «etichettano» i dati a mano per insegnare alla macchina. Esempio: un umano mostra all'algoritmo <strong>migliaia di foto di gatti dicendo «questo è un gatto»</strong>, finché il sistema impara a riconoscerli da solo.",
+    es: "I moderatori di Facebook che etichettano i contenuti violenti stanno «addestrando» l'algoritmo a riconoscerli automaticamente in futuro."
+  },
+  {
+    q: "Cosa sono le «Black Box» (Scatole Nere) degli algoritmi?",
+    a: "Sappiamo quali dati entrano e quale risultato esce, ma <strong>non riusciamo a capire come l'algoritmo ha preso quella decisione</strong>. Le piattaforme proteggono questi meccanismi con il segreto industriale.",
+    es: "TikTok sa perché ti mostra certi video e non altri, ma tu non lo sai. E TikTok non è obbligata a spiegartelo."
+  },
+  {
+    q: "Cos'è il «Capitalismo della Sorveglianza» (Zuboff)?",
+    a: "Le grandi aziende raccolgono enormi quantità di dati personali per <strong>«prevedere» e monetizzare i nostri comportamenti futuri</strong>. Noi non siamo i clienti: siamo la <em>materia prima da estrarre</em>.",
+    es: "Google ti offre la ricerca «gratis», ma guadagna miliardi vendendo la sua capacità di prevedere cosa compreresti, come voti, cosa ti spaventa."
+  },
+  {
+    q: "Cos'è il «Tecnofeudalesimo» (Varoufakis)?",
+    a: "Stiamo tornando a un'epoca medievale: noi siamo i <strong>contadini che lavorano gratis la «terra digitale»</strong> posseduta da pochissimi «signori» della tecnologia (Amazon, Google, Meta).",
+    es: "Ogni post che scrivi su Facebook, ogni foto su Instagram: stai coltivando la terra del feudatario digitale, gratuitamente, facendola diventare più ricca."
+  },
+  {
+    q: "Cos'è l'«Algorithmic racism» (razzismo algoritmico)?",
+    a: "Gli algoritmi imparano dai dati umani, quindi <strong>assorbono e riproducono i nostri stessi pregiudizi</strong>. Le macchine non sono neutrali: riflettono i bias dei dati con cui sono state addestrate.",
+    es: "Un algoritmo per la selezione del personale, addestrato su dati storici dove le donne erano meno assunte, finirà per discriminare le candidate donne."
+  },
+  {
+    q: "Cos'è il «Cospirazionismo» e da quale bisogno nasce?",
+    a: "Nasce dal bisogno psicologico di <strong>trovare cause semplici e intenzionali</strong> per eventi complessi e spaventosi. Il complotto «rimette ordine» nel caos: c'è sempre «un gruppo oscuro e potente» che controlla tutto.",
+    es: "Una pandemia è un evento complesso. La teoria del complotto la semplifica: «l'ha creata Bill Gates per fare soldi con i vaccini». Causa semplice, nemico chiaro."
+  },
+  {
+    q: "Cos'è QAnon? Cos'è lo «pseudoscientismo»?",
+    a: "QAnon è un «super-complotto» così vago da <strong>inglobare mille altri piccoli complotti</strong>. Lo pseudoscientismo imita il linguaggio scientifico (citano fonti, accumulano dati) ma produce una pseudo-conferma che non può mai essere davvero verificata.",
+    es: "I complottisti hanno una regola paradossale: se le autorità smentiscono il complotto, quella smentita diventa per loro la «prova» che il complotto esiste davvero!"
+  },
+  {
+    q: "Qual è il legame tra cospirazionismo e populismo?",
+    a: "Entrambi dividono il mondo in modo manicheo: da una parte il <strong>«popolo puro»</strong>, dall'altra l'<strong>«élite corrotta»</strong>. Le istituzioni (scienza, media, politica) non sono viste come fonti di informazione, ma come strumenti di manipolazione.",
+    es: "Il politico populista che dice «i media mainstream mentono, solo io vi dico la verità» sta usando la stessa logica del complottista."
+  }
+],
+
+15: [
+  {
+    q: "Cosa dimostra l'episodio della «Guerra dei Mondi» di Orson Welles (1938)?",
+    a: "Welles trasmette alla radio un'invasione aliena mascherata da <strong>notiziario in diretta</strong> causando il panico. Dimostra che spesso non crediamo al contenuto in sé, ma al <em>formato</em> con cui ci viene presentato.",
+    es: "Se una notizia assurda è raccontata «come se fosse un telegiornale», con interruzioni e interviste a falsi esperti, abbassiamo le difese critiche e ci fidiamo ciecamente."
+  },
+  {
+    q: "Cos'è il «non-linguaggio» usato per sembrare reale?",
+    a: "Una tecnica estetica che imita l'imperfezione del girato amatoriale: <strong>telecamera che trema, immagine sgranata, operatore non professionista</strong>. Paradossalmente, più il video sembra «brutto», più sembra autentico.",
+    es: "L'Autopsia aliena di Santilli (1995) era un falso documentario, ma sembrava credibile perché la telecamera tremava e l'immagine era sgranata."
+  },
+  {
+    q: "Chi è François Jost e perché è importante?",
+    a: "Studioso francese autore di <em>Realtà/Finzione: l'impero del falso</em> (2002). Ci dà gli strumenti per <strong>distinguere i diversi «patti»</strong> che stringiamo con le immagini dei media, in un'epoca in cui Photoshop e Matrix avevano distrutto la fiducia nella realtà.",
+    es: "Jost scrive nel momento in cui la gente inizia a chiedersi: «posso fidarmi di una foto? È tutto simulazione come in Matrix?»"
+  },
+  {
+    q: "Quali sono i 5 mondi dell'immagine di Jost?",
+    a: "<strong>1. Realtà</strong>: documentari e telegiornali. <strong>2. Finzione</strong>: film e serie (mondo immaginario coerente). <strong>3. Ricostruzione</strong>: ricostruzione dichiarata di fatti veri. <strong>4. Menzogna</strong>: spaccia il fabbricato per reale (viola la fiducia). <strong>5. Gioco</strong>: illusione ironica condivisa con lo spettatore.",
+    es: "L'Autopsia aliena è una Menzogna (non dichiara di essere finta). Forrest Gump con Kennedy è un Gioco (tutti sanno che è falso e si divertono)."
+  },
+  {
+    q: "Qual è la differenza cruciale tra «Menzogna» e «Finzione»?",
+    a: "<strong>Finzione</strong>: crea un mondo immaginario dichiarato. Tu sai che è inventato e accetti il patto. <strong>Menzogna</strong>: ti presenta qualcosa di fabbricato in studio <em>spacciandolo per reale</em>. Viola la fiducia e il patto comunicativo.",
+    es: "Un film di fantascienza è finzione (lo sai). Un fake-documentario che non ti dice mai di essere falso è una menzogna."
+  },
+  {
+    q: "Cos'è un «Found footage»? Porta un esempio.",
+    a: "Un film di finzione che <strong>finge di essere un filmato ritrovato per caso</strong>, usato da un operatore amatoriale. Usa le «marche enunciative» del documentario: telecamera a spalla, immagine sgranata, attori che parlano in camera.",
+    es: "The Blair Witch Project (1998): è un film horror finto, ma usa tutte le tecniche del documento amatoriale per sembrare reale."
+  },
+  {
+    q: "Cos'è la «Società dello Spettacolo» di Guy Debord?",
+    a: "Il capitalismo ha trasformato l'intera vita in uno <strong>Spettacolo</strong>. Non viviamo più le esperienze vere: le viviamo <em>attraverso le loro rappresentazioni</em>. Tutto si riduce all'apparire, alienandoci dalla realtà diretta.",
+    es: "Vai a un concerto ma passi tutto il tempo a filmarlo per i social invece di viverlo: l'immagine del concerto ha sostituito l'esperienza del concerto."
+  },
+  {
+    q: "Cos'è l'«Iperrealtà» e il «Simulacro» di Baudrillard?",
+    a: "I media producono <strong>Simulacri</strong>: copie di qualcosa che in realtà non esiste nemmeno. Viviamo in un'<em>iperrealtà</em> dove è impossibile distinguere il vero dal finto. Frase famosa: «La Guerra del Golfo non ha mai avuto luogo».",
+    es: "Baudrillard non nega che ci siano stati morti e bombe: dice che noi occidentali non abbiamo vissuto la guerra vera, ma la sua versione sterilizzata e spettacolarizzata dai telegiornali."
+  },
+  {
+    q: "Come risponde Jost ai filosofi pessimisti come Baudrillard?",
+    a: "Jost dice che affermare «tutta la TV è illusione» è <strong>pericoloso</strong>. Il caso del Falso massacro di Timișoara (1989) dimostra che immagini false hanno effetti reali nel mondo. Dobbiamo condannare chi viola il patto di fiducia con lo spettatore.",
+    es: "Immagini false di fosse comuni accelerarono l'esecuzione del dittatore Ceaușescu: se tutto è finto, nessuno può essere condannato per queste manipolazioni."
+  },
+  {
+    q: "Quali sono i 3 modi di reagire ai media secondo Jost?",
+    a: "<strong>Creduli</strong>: accettano ciecamente la promessa del medium. <strong>Scettici</strong>: diffidano di tutto e cercano le prove per smascherare l'inganno. <strong>Decadenti (o Ludici)</strong>: capiscono che c'è un trucco e si godono il gioco dell'illusione.",
+    es: "L'ideale è non essere né creduloni né paranoici assoluti, ma sviluppare una consapevolezza critica: godersi il gioco sapendo che è un gioco."
+  }
+]
+
+};
+
+// ============================================================
+//  STATO GLOBALE
+// ============================================================
+const state = {};
+for (let l = 1; l <= 15; l++) {
+  state[l] = {
+    cards: [...allCards[l]],
+    index: 0,
+    flipped: false
+  };
+}
+let currentLezione = 1;
+
+// ============================================================
+//  FUNZIONI
+// ============================================================
+function showLezione(n) {
+  // aggiorna nav
+  document.querySelectorAll('.lezione-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === n - 1);
+  });
+  // mostra sezione
+  document.querySelectorAll('.lezione-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('lezione-' + n).classList.add('active');
+  currentLezione = n;
+  // reset flip
+  const card = document.getElementById('card-' + n);
+  card.classList.remove('flipped');
+  state[n].flipped = false;
+  updateCard(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateCard(l) {
+  const s = state[l];
+  const total = s.cards.length;
+  const curr = s.cards[s.index];
+  document.getElementById('question-' + l).innerHTML = curr.q;
+  let answerHTML = '<p>' + curr.a + '</p>';
+  if (curr.es) {
+    answerHTML += '<div class="esempio">' + curr.es + '</div>';
+  }
+  document.getElementById('answer-' + l).innerHTML = answerHTML;
+  document.getElementById('count-display-' + l).textContent = 'Scheda ' + (s.index + 1) + ' di ' + total;
+  document.getElementById('counter-' + l).textContent = total + ' schede disponibili';
+  // progress bar
+  const pct = ((s.index + 1) / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function flipCard(l) {
+  const card = document.getElementById('card-' + l);
+  state[l].flipped = !state[l].flipped;
+  card.classList.toggle('flipped', state[l].flipped);
+}
+
+function nextCard(l) {
+  const s = state[l];
+  if (s.index < s.cards.length - 1) s.index++;
+  else s.index = 0;
+  // reset flip
+  document.getElementById('card-' + l).classList.remove('flipped');
+  s.flipped = false;
+  updateCard(l);
+}
+
+function prevCard(l) {
+  const s = state[l];
+  if (s.index > 0) s.index--;
+  else s.index = s.cards.length - 1;
+  document.getElementById('card-' + l).classList.remove('flipped');
+  s.flipped = false;
+  updateCard(l);
+}
+
+function shuffleCards(l) {
+  const s = state[l];
+  for (let i = s.cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [s.cards[i], s.cards[j]] = [s.cards[j], s.cards[i]];
+  }
+  s.index = 0;
+  document.getElementById('card-' + l).classList.remove('flipped');
+  s.flipped = false;
+  document.getElementById('shuffle-info-' + l).textContent = '✓ Schede mescolate!';
+  setTimeout(() => { document.getElementById('shuffle-info-' + l).textContent = ''; }, 2000);
+  updateCard(l);
+}
+
+// ============================================================
+//  KEYBOARD NAVIGATION
+// ============================================================
+document.addEventListener('keydown', e => {
+  const l = currentLezione;
+  if (e.key === 'ArrowRight') nextCard(l);
+  else if (e.key === 'ArrowLeft') prevCard(l);
+  else if (e.key === ' ') { e.preventDefault(); flipCard(l); }
+});
+
+// ============================================================
+//  INIT
+// ============================================================
+for (let l = 1; l <= 15; l++) updateCard(l);
+</script>
+</body>
+</html>
